@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ideneumo — Customer Identity Security Built Different</title>
+  <meta name="description" content="Ideneumo is a UK-based CIAM specialist building secure login, sign-up and identity verification journeys for enterprise businesses. No dark-web theatre. Just precise, authoritative customer identity security.">
+  <meta name="keywords" content="CIAM, customer identity security, identity verification, authentication, access management, GDPR compliance, cybersecurity UK, passwordless login, MFA">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C8 3 2 12 2 20c0 6 3 10 8 13h12c5-3 8-7 8-13C30 12 24 3 16 3z' fill='%23E85A2D'/%3E%3Cpath d='M5 20c0-4 5-7 11-7s11 3 11 7H5z' fill='%23FAF9F6'/%3E%3Cpath d='M7 22c0 4 4 7 9 7s9-3 9-7' fill='%231A1A1A'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#E85A2D',
+            'brand-dark': '#C93A2A',
+            'brand-light': '#FFF0EA',
+            surface: '#FAF9F6',
+            'surface-alt': '#F3F1ED',
+            ink: '#111111',
+            'ink-secondary': '#555555',
+            'ink-tertiary': '#999999',
+            rule: '#E8E4DF',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: #111; background: #fff; overflow-x: hidden; }
+
+    .nav-scrolled { background: rgba(255,255,255,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid #E8E4DF; }
+
+    .hero-headline { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; color: #111; }
+
+    .section-heading { font-size: clamp(1.75rem, 3.5vw, 2.75rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; color: #111; }
+
+    .body-text { font-size: 1.0625rem; font-weight: 400; line-height: 1.72; color: #555; }
+    .body-text-large { font-size: 1.1875rem; font-weight: 400; line-height: 1.68; color: #555; }
+
+    .cta-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #E85A2D; color: #fff; font-weight: 600; font-size: 0.9375rem;
+      padding: 0.875rem 2rem; border-radius: 0.5rem; border: none; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-decoration: none;
+      box-shadow: 0 1px 3px rgba(232,90,45,0.15);
+    }
+    .cta-primary:hover { background: #C93A2A; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,90,45,0.25); }
+
+    .cta-secondary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: transparent; color: #111; font-weight: 600; font-size: 0.9375rem;
+      padding: 0.875rem 2rem; border-radius: 0.5rem; border: 1.5px solid #E8E4DF; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-decoration: none;
+    }
+    .cta-secondary:hover { border-color: #E85A2D; color: #E85A2D; transform: translateY(-1px); }
+
+    .form-input-wrapper { position: relative; }
+    .form-input-wrapper .icon-slot {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      width: 1.125rem; height: 1.125rem; color: #999; pointer-events: none;
+      transition: color 0.25s ease;
+    }
+    .form-input-wrapper.textarea-wrap .icon-slot { top: 1.125rem; transform: none; }
+    .form-input-wrapper:focus-within .icon-slot { color: #E85A2D; }
+
+    .form-field {
+      width: 100%; padding: 0.875rem 1rem 0.875rem 2.875rem;
+      background: #FAF9F6; border: 1.5px solid #E8E4DF; border-radius: 0.5rem;
+      font-family: 'Inter', sans-serif; font-size: 0.9375rem; color: #111;
+      transition: all 0.25s ease; outline: none;
+    }
+    .form-field::placeholder { color: #999; }
+    .form-field:focus { border-color: #E85A2D; background: #fff; box-shadow: 0 0 0 3px rgba(232,90,45,0.08); }
+    .form-field.error { border-color: #DC2626; }
+    .form-field.error:focus { box-shadow: 0 0 0 3px rgba(220,38,38,0.08); }
+    .error-msg { font-size: 0.8125rem; color: #DC2626; margin-top: 0.375rem; display: none; }
+    .error-msg.show { display: block; }
+
+    .form-select {
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    .helmet-mark { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .helmet-mark:hover { transform: rotate(-8deg) scale(1.05); }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    .service-layer {
+      border-left: 2px solid #E8E4DF; padding-left: 1.5rem; margin-top: 1.5rem;
+      transition: border-color 0.3s ease;
+    }
+    .service-layer:hover { border-left-color: #E85A2D; }
+
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      background: #111; color: #fff; padding: 1rem 1.5rem; border-radius: 0.5rem;
+      font-size: 0.9375rem; font-weight: 500; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      transform: translateY(120%); opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .mobile-menu {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100;
+      background: rgba(255,255,255,0.98); backdrop-filter: blur(20px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+      transform: translateY(-100%); opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    .mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: all; }
+    .mobile-menu a { font-size: 1.5rem; font-weight: 600; color: #111; text-decoration: none; transition: color 0.2s; }
+    .mobile-menu a:hover { color: #E85A2D; }
+
+    .hero-img-wrap {
+      position: relative; border-radius: 1rem; overflow: hidden;
+      box-shadow: 0 25px 60px -12px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+    }
+    .hero-img-wrap img { width: 100%; height: auto; display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .toast { transition: none; }
+      .mobile-menu { transition: none; }
+      .cta-primary, .cta-secondary, .form-field, .service-layer, .helmet-mark { transition: none; }
+    }
+
+    .category-tag {
+      display: inline-block; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.12em; color: #E85A2D; background: #FFF0EA; padding: 0.375rem 0.875rem;
+      border-radius: 2rem; margin-bottom: 1.25rem;
+    }
+
+    .footer-link { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9375rem; transition: color 0.2s; }
+    .footer-link:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 lg:px-12">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <a href="#" class="flex items-center gap-2.5 text-decoration-none" aria-label="Ideneumo Home">
+          <svg class="helmet-mark" width="36" height="40" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 4C15 4 2 20 2 38c0 14 7 24 18 30h24c11-6 18-16 18-30C62 20 49 4 32 4z" fill="#E85A2D"/>
+            <path d="M6 40c0-9 11-16 26-16s26 7 26 16H6z" fill="#FAF9F6"/>
+            <path d="M12 44c0 10 9 18 20 18s20-8 20-18" fill="#1A1A1A"/>
+            <rect x="23" y="16" width="4" height="12" rx="2" fill="white" fill-opacity="0.85"/>
+            <rect x="30" y="12" width="4" height="16" rx="2" fill="white" fill-opacity="0.85"/>
+            <rect x="37" y="16" width="4" height="12" rx="2" fill="white" fill-opacity="0.85"/>
+          </svg>
+          <span class="text-xl font-bold tracking-tight text-ink">Ideneumo</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#authority" class="text-sm font-medium text-ink-secondary hover:text-brand transition-colors">Approach</a>
+          <a href="#services" class="text-sm font-medium text-ink-secondary hover:text-brand transition-colors">Services</a>
+          <a href="#differentiator" class="text-sm font-medium text-ink-secondary hover:text-brand transition-colors">Identity</a>
+          <a href="#contact" class="text-sm font-medium text-ink-secondary hover:text-brand transition-colors">Contact</a>
+        </div>
+        <div class="hidden md:block">
+          <a href="#contact" class="cta-primary" style="padding: 0.625rem 1.5rem; font-size: 0.875rem;">Start Assessment</a>
+        </div>
+        <button id="menuBtn" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Open menu" aria-expanded="false">
+          <span class="block w-5 h-0.5 bg-ink transition-all duration-300" id="bar1"></span>
+          <span class="block w-5 h-0.5 bg-ink transition-all duration-300" id="bar2"></span>
+          <span class="block w-5 h-0.5 bg-ink transition-all duration-300" id="bar3"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Navigation menu">
+    <button id="closeMenu" class="absolute top-5 right-5 p-2" aria-label="Close menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <a href="#authority" class="mobile-nav-link">Approach</a>
+    <a href="#services" class="mobile-nav-link">Services</a>
+    <a href="#differentiator" class="mobile-nav-link">Identity</a>
+    <a href="#contact" class="mobile-nav-link">Contact</a>
+    <a href="#contact" class="cta-primary mt-4">Start Assessment</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="pt-28 md:pt-36 lg:pt-40 pb-16 md:pb-24 bg-white">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 lg:px-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div class="reveal">
+          <div class="category-tag">Customer Identity Security</div>
+          <h1 class="hero-headline mb-6">Customer Identity Security Without the Dark-Web Theatre</h1>
+          <p class="body-text-large mb-8 max-w-xl">Ideneumo builds the secure login, sign-up and identity verification journeys that sit at the front door of your customer portal. We are a UK-based CIAM specialist that refuses to look like every other cybersecurity company, because the way a security brand presents itself tells you everything about how it thinks.</p>
+          <div class="flex flex-wrap gap-4">
+            <a href="#contact" class="cta-primary">
+              Start Your CIAM Assessment
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#services" class="cta-secondary">Explore Services</a>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <div class="hero-img-wrap">
+            <img src="https://i.postimg.cc/fbcbqXxJ/project-(2).png" alt="Ideneumo CIAM security interface showing customer identity verification dashboard" width="720" height="520" loading="eager">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authority / Problem Statement -->
+  <section id="authority" class="py-20 md:py-28 bg-surface">
+    <div class="max-w-4xl mx-auto px-5 md:px-8 lg:px-12">
+      <div class="reveal">
+        <div class="category-tag">Our Position</div>
+        <h2 class="section-heading mb-8">We Decided to Stop Pretending Cybersecurity Has to Look Like a Hacker Movie</h2>
+        <p class="body-text-large mb-6">Every cybersecurity website looks identical. Dark backgrounds, glowing circuit boards, hooded figures and padlock icons have become the uniform of an industry that should know better about standing out. At Ideneumo, we made a deliberate choice to break from that pattern because visual conformity is a signal of intellectual conformity. If a security company cannot think differently about its own brand, it will not think differently about your identity architecture.</p>
+        <p class="body-text-large">We are not a generalist security consultancy. We do not sell firewall configurations, penetration testing retainers or security awareness training. We build one thing with absolute precision: the customer identity and access management layer that sits between the public internet and your business logic. That narrow focus is what makes us authoritative. We have seen hundreds of identity implementations across financial services, healthcare, SaaS platforms and regulated industries, and we understand exactly where they fail and where they succeed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="py-20 md:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 lg:px-12">
+
+      <!-- Service 1: Identity Verification -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 pb-20 md:pb-28 border-b border-rule reveal">
+        <div class="lg:col-span-2">
+          <div class="category-tag">Identity Verification</div>
+          <h2 class="section-heading mb-4">The First Moment of Trust Between Your Business and a New Customer</h2>
+          <div class="flex items-center gap-3 mt-6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E85A2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="text-sm font-medium text-brand">Core CIAM Layer</span>
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <p class="body-text mb-6">Identity verification is the gateway to your entire customer relationship. We design and implement verification flows that balance security rigour with user convenience, covering document verification, biometric checks and Know Your Customer compliance frameworks. The objective is never to make verification harder. It is to make it feel effortless while remaining impenetrable to fraud. Every decision point in the flow is optimised for completion rates and every security check operates silently in the background so that legitimate users never notice it.</p>
+          <div class="service-layer">
+            <p class="body-text text-ink-secondary">Our verification implementations integrate directly with your onboarding pipeline, meaning there is no redirect to a third-party page and no context switch that drops conversion rates. We work with document verification providers, biometric engines and sanctions screening databases, but the orchestration layer and the user experience are entirely ours. This is where most CIAM projects go wrong: they bolt together vendor APIs without owning the experience that sits on top. We own that experience end to end, and the difference in completion rates is measurable.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 2: Authentication & Access -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 py-20 md:py-28 border-b border-rule reveal">
+        <div class="lg:col-span-2">
+          <div class="category-tag">Authentication & Access</div>
+          <h2 class="section-heading mb-4">The Login Screen Is the Most Visited Page in Your Portal and Most Businesses Treat It as an Afterthought</h2>
+          <div class="flex items-center gap-3 mt-6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E85A2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span class="text-sm font-medium text-brand">Core CIAM Layer</span>
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <p class="body-text mb-6">We build authentication systems that support multi-factor authentication, passwordless login, single sign-on and adaptive risk-based access control, all wrapped in an experience that feels fast and intentional. Your customers should not need to understand what MFA means or why passwordless matters. They should simply feel that logging in is simple and safe. We handle the complexity of credential management, session policies and risk scoring behind an interface that communicates confidence without explanation.</p>
+          <div class="service-layer">
+            <p class="body-text text-ink-secondary">Adaptive authentication is where our work becomes genuinely sophisticated. Rather than applying the same security level to every login attempt, we evaluate signals such as device fingerprint, geolocation, time of access and behavioural patterns to adjust the authentication challenge in real time. A returning user on a recognised device in their usual location passes through with minimal friction. An unfamiliar device from a new country triggers step-up verification. This is not a feature you toggle on in a dashboard. It requires careful calibration against your specific user base and risk tolerance, and that calibration is what we deliver.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 3: Identity Lifecycle -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 py-20 md:py-28 border-b border-rule reveal">
+        <div class="lg:col-span-2">
+          <div class="category-tag">Identity Lifecycle</div>
+          <h2 class="section-heading mb-4">From Account Creation to Compliant Deletion, Identity Data Moves Through a Complex Journey</h2>
+          <div class="flex items-center gap-3 mt-6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E85A2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="text-sm font-medium text-brand">Operational Layer</span>
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <p class="body-text mb-6">We build the systems that manage registration, profile updates, consent preferences, account recovery and compliant data deletion under GDPR and equivalent regulatory frameworks. This is operational work that does not lend itself to dramatic marketing language, but it is where most identity-related data breaches actually originate. Not from sophisticated external attacks, but from poorly managed identity data: stale accounts, orphaned permissions, inconsistent consent records and deletion processes that leave remnants in downstream systems.</p>
+          <div class="service-layer">
+            <p class="body-text text-ink-secondary">Our lifecycle management implementations include automated account dormancy policies, consent versioning that maintains a full audit trail, and deletion orchestration that propagates across every system that holds a copy of identity data. When a customer exercises their right to erasure, we ensure that right is fulfilled completely and verifiably, not just in your primary database but across every integration, cache and backup that has touched that identity. This level of rigour is what separates a CIAM implementation that passes a compliance audit from one that creates liability.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 4: Threat Detection -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 pt-20 md:pt-28 reveal">
+        <div class="lg:col-span-2">
+          <div class="category-tag">Threat Detection</div>
+          <h2 class="section-heading mb-4">Customer Identity Systems Generate Enormous Volumes of Behavioural Data That Most Businesses Never Analyse</h2>
+          <div class="flex items-center gap-3 mt-6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E85A2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-9 6 18 3-9h4"/></svg>
+            <span class="text-sm font-medium text-brand">Intelligence Layer</span>
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <p class="body-text mb-6">Login patterns, device fingerprints, location signals and access timestamps form a continuous stream of intelligence about how your customers interact with your identity layer. We implement monitoring that analyses these signals in real time to detect account takeover attempts, credential stuffing attacks and anomalous access patterns before they become incidents. Every detection rule is tuned to your specific traffic profile so that false positives remain manageable and your security team receives actionable alerts rather than noise.</p>
+          <div class="service-layer">
+            <p class="body-text text-ink-secondary">Our detection layer integrates directly with your existing security operations workflow. We do not ask you to adopt a new SIEM or learn a proprietary alert format. The intelligence we generate feeds into the tools your team already uses, enriched with identity context that generic security monitoring cannot provide. When an alert fires, your analysts know exactly which customer account is affected, what behavioural signals triggered the detection and what response options are available. This is not a dashboard you check once a week. It is a continuous analysis layer that runs alongside your identity infrastructure from day one.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Differentiator / Brand Story -->
+  <section id="differentiator" class="py-20 md:py-28 bg-brand-light">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 lg:px-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div class="reveal flex justify-center lg:justify-start">
+          <div class="relative">
+            <div class="absolute -inset-8 bg-white/40 rounded-3xl blur-2xl"></div>
+            <svg class="relative" width="280" height="320" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ideneumo helmet motif representing customer identity protection">
+              <path d="M32 4C15 4 2 20 2 38c0 14 7 24 18 30h24c11-6 18-16 18-30C62 20 49 4 32 4z" fill="#E85A2D"/>
+              <path d="M6 40c0-9 11-16 26-16s26 7 26 16H6z" fill="#FAF9F6"/>
+              <path d="M12 44c0 10 9 18 20 18s20-8 20-18" fill="#1A1A1A"/>
+              <rect x="23" y="16" width="4" height="12" rx="2" fill="white" fill-opacity="0.85"/>
+              <rect x="30" y="12" width="4" height="16" rx="2" fill="white" fill-opacity="0.85"/>
+              <rect x="37" y="16" width="4" height="12" rx="2" fill="white" fill-opacity="0.85"/>
+            </svg>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <div class="category-tag">Brand Identity</div>
+          <h2 class="section-heading mb-6">A Helmet Protects a Rider the Way We Protect Customer Identity</h2>
+          <p class="body-text mb-6">We chose a retro motocross helmet as our brand motif for a reason that goes beyond aesthetics. A helmet shell deflects impacts. Its visor provides clarity. Its chin guard holds everything together under pressure. These are the same principles that govern effective customer identity security: a resilient outer layer, transparent user experience and structural integrity when something goes wrong.</p>
+          <p class="body-text mb-6">The air intake vents on a classic Bell Moto-3 helmet echo the ridges of a fingerprint, a detail that connects a physical protective object to the biometric security we build every day. We kept the retro DNA of the shape but modernised the palette because a security brand should feel current without being trendy. The orange-red is confident and visible. The clean flat execution is precise and premium. Nothing about it is accidental.</p>
+          <p class="body-text">Ideneumo is not another cybersecurity company with a dark website and stock photography of people pointing at screens. We are specialists who built a brand that looks like we think differently, because we do. If that confidence resonates with you, the work we do for your customers will feel the same way.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lead Generation Form -->
+  <section id="contact" class="py-20 md:py-28 bg-white">
+    <div class="max-w-3xl mx-auto px-5 md:px-8 lg:px-12">
+      <div class="text-center mb-12 reveal">
+        <div class="category-tag">Get Started</div>
+        <h2 class="section-heading mb-4">Request a CIAM Consultation</h2>
+        <p class="body-text max-w-xl mx-auto">Tell us about your customer identity challenges and we will respond with a clear, honest assessment of where your current setup stands and what an engagement with Ideneumo would look like. No sales scripts, no generic proposals.</p>
+      </div>
+      <form id="leadForm" class="reveal reveal-delay-1" novalidate>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <!-- Full Name -->
+          <div>
+            <label for="fullName" class="block text-sm font-medium text-ink mb-1.5">Full Name</label>
+            <div class="form-input-wrapper">
+              <svg class="icon-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" id="fullName" name="fullName" class="form-field" placeholder="Your full name" required autocomplete="name">
+            </div>
+            <p class="error-msg" id="fullNameError">Please enter your full name</p>
+          </div>
+          <!-- Work Email -->
+          <div>
+            <label for="workEmail" class="block text-sm font-medium text-ink mb-1.5">Work Email</label>
+            <div class="form-input-wrapper">
+              <svg class="icon-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4l-10 8L2 4"/></svg>
+              <input type="email" id="workEmail" name="workEmail" class="form-field" placeholder="you@company.com" required autocomplete="email">
+            </div>
+            <p class="error-msg" id="workEmailError">Please enter a valid work email address</p>
+          </div>
+          <!-- Company Name -->
+          <div>
+            <label for="companyName" class="block text-sm font-medium text-ink mb-1.5">Company Name</label>
+            <div class="form-input-wrapper">
+              <svg class="icon-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/></svg>
+              <input type="text" id="companyName" name="companyName" class="form-field" placeholder="Your company" required autocomplete="organization">
+            </div>
+            <p class="error-msg" id="companyNameError">Please enter your company name</p>
+          </div>
+          <!-- Phone -->
+          <div>
+            <label for="phoneNumber" class="block text-sm font-medium text-ink mb-1.5">Phone Number <span class="text-ink-tertiary font-normal">(optional)</span></label>
+            <div class="form-input-wrapper">
+              <svg class="icon-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <input type="tel" id="phoneNumber" name="phoneNumber" class="form-field" placeholder="+44 ..." autocomplete="tel">
+            </div>
+          </div>
+        </div>
+        <!-- Service Requirement -->
+        <div class="mb-5">
+          <label for="serviceReq" class="block text-sm font-medium text-ink mb-1.5">What Best Describes Your Need</label>
+          <div class="form-input-wrapper">
+            <svg class="icon-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <select id="serviceReq" name="serviceReq" class="form-field form-select" required>
+              <option value="" disabled selected>Select a service area</option>
+              <option value="verification">Identity Verification & KYC</option>
+              <option value="authentication">Authentication & Access Control</option>
+              <option value="lifecycle">Identity Lifecycle Management</option>
+              <option value="detection">Threat Detection & Monitoring</option>
+              <option value="full">Full CIAM Architecture</option>
+              <option value="audit">Security Audit & Assessment</option>
+              <option value="other">Something Else</option>
+            </select>
+          </div>
+          <p class="error-msg" id="serviceReqError">Please select a service area</p>
+        </div>
+        <!-- Message -->
+        <div class="mb-8">
+          <label for="message" class="block text-sm font-medium text-ink mb-1.5">Tell Us About Your Project <span class="text-ink-tertiary font-normal">(optional)</span></label>
+          <div class="form-input-wrapper textarea-wrap">
+            <svg class="icon-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <textarea id="message" name="message" class="form-field" rows="4" placeholder="Describe your current setup, challenges, and what you are looking to achieve..." style="padding-top: 0.875rem; resize: vertical; min-height: 100px;"></textarea>
+          </div>
+        </div>
+        <!-- Submit -->
+        <button type="submit" id="submitBtn" class="cta-primary w-full justify-center text-base py-4">
+          <span id="submitText">Submit Your Request</span>
+          <svg id="submitSpinner" class="hidden animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </button>
+        <p class="text-center text-xs text-ink-tertiary mt-4">By submitting, you agree to be contacted about our CIAM services. We do not share your data with third parties.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-ink text-white py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 lg:px-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8 mb-12">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-4">
+            <svg width="30" height="34" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M32 4C15 4 2 20 2 38c0 14 7 24 18 30h24c11-6 18-16 18-30C62 20 49 4 32 4z" fill="#E85A2D"/>
+              <path d="M6 40c0-9 11-16 26-16s26 7 26 16H6z" fill="#FAF9F6"/>
+              <path d="M12 44c0 10 9 18 20 18s20-8 20-18" fill="#fff" fill-opacity="0.2"/>
+              <rect x="23" y="16" width="4" height="12" rx="2" fill="white" fill-opacity="0.85"/>
+              <rect x="30" y="12" width="4" height="16" rx="2" fill="white" fill-opacity="0.85"/>
+              <rect x="37" y="16" width="4" height="12" rx="2" fill="white" fill-opacity="0.85"/>
+            </svg>
+            <span class="text-lg font-bold tracking-tight">Ideneumo</span>
+          </div>
+          <p class="text-sm leading-relaxed" style="color: rgba(255,255,255,0.5); max-width: 360px;">UK-based specialists in customer identity and access management. We build the secure login and verification journeys that protect your customers and your reputation.</p>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold mb-4 uppercase tracking-wider" style="color: rgba(255,255,255,0.35);">Services</h4>
+          <div class="flex flex-col gap-3">
+            <a href="#services" class="footer-link">Identity Verification</a>
+            <a href="#services" class="footer-link">Authentication</a>
+            <a href="#services" class="footer-link">Lifecycle Management</a>
+            <a href="#services" class="footer-link">Threat Detection</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold mb-4 uppercase tracking-wider" style="color: rgba(255,255,255,0.35);">Company</h4>
+          <div class="flex flex-col gap-3">
+            <a href="#authority" class="footer-link">Our Approach</a>
+            <a href="#differentiator" class="footer-link">Brand Identity</a>
+            <a href="#contact" class="footer-link">Contact</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <p class="text-xs" style="color: rgba(255,255,255,0.35);">Ideneumo Ltd. Registered in England and Wales.</p>
+        <p class="text-xs" style="color: rgba(255,255,255,0.35);">Customer Identity Security, Built Different.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="alert" aria-live="polite">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toastMsg">Request submitted successfully</span>
+  </div>
+
+  <script>
+    // Navigation scroll effect
+    const nav = document.getElementById('mainNav');
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.scrollY;
+      if (currentScroll > 40) {
+        nav.classList.add('nav-scrolled');
+      } else {
+        nav.classList.remove('nav-scrolled');
+      }
+      lastScroll = currentScroll;
+    }, { passive: true });
+
+    // Mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const closeMenuBtn = document.getElementById('closeMenu');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const bar1 = document.getElementById('bar1');
+    const bar2 = document.getElementById('bar2');
+    const bar3 = document.getElementById('bar3');
+    let menuOpen = false;
+
+    function toggleMenu() {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      menuBtn.setAttribute('aria-expanded', menuOpen);
+      document.body.style.overflow = menuOpen ? 'hidden' : '';
+      if (menuOpen) {
+        bar1.style.transform = 'rotate(45deg) translate(3px, 3px)';
+        bar2.style.opacity = '0';
+        bar3.style.transform = 'rotate(-45deg) translate(3px, -3px)';
+      } else {
+        bar1.style.transform = '';
+        bar2.style.opacity = '';
+        bar3.style.transform = '';
+      }
+    }
+
+    menuBtn.addEventListener('click', toggleMenu);
+    closeMenuBtn.addEventListener('click', toggleMenu);
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => { if (menuOpen) toggleMenu(); });
+    });
+
+    // Scroll reveal
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // Form validation and submission
+    const form = document.getElementById('leadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    const submitSpinner = document.getElementById('submitSpinner');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    function validateField(field, errorEl, validator) {
+      const value = field.value.trim();
+      const isValid = validator(value);
+      field.classList.toggle('error', !isValid);
+      errorEl.classList.toggle('show', !isValid);
+      return isValid;
+    }
+
+    function showError(msg) {
+      toastMsg.textContent = msg;
+      toast.style.background = '#DC2626';
+      toast.querySelector('svg').setAttribute('stroke', '#fff');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function showSuccess(msg) {
+      toastMsg.textContent = msg;
+      toast.style.background = '#111';
+      toast.querySelector('svg').setAttribute('stroke', '#4ADE80');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 5000);
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    // Real-time validation on blur
+    document.getElementById('fullName').addEventListener('blur', function() {
+      validateField(this, document.getElementById('fullNameError'), v => v.length >= 2);
+    });
+    document.getElementById('workEmail').addEventListener('blur', function() {
+      validateField(this, document.getElementById('workEmailError'), v => emailRegex.test(v));
+    });
+    document.getElementById('companyName').addEventListener('blur', function() {
+      validateField(this, document.getElementById('companyNameError'), v => v.length >= 1);
+    });
+    document.getElementById('serviceReq').addEventListener('change', function() {
+      validateField(this, document.getElementById('serviceReqError'), v => v.length >= 1);
+    });
+
+    // Clear error on input
+    form.querySelectorAll('.form-field').forEach(field => {
+      field.addEventListener('input', function() {
+        this.classList.remove('error');
+        const errorEl = this.closest('div').parentElement.querySelector('.error-msg') ||
+                        this.closest('.form-input-wrapper').parentElement.querySelector('.error-msg');
+        if (errorEl) errorEl.classList.remove('show');
+      });
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const nameField = document.getElementById('fullName');
+      const emailField = document.getElementById('workEmail');
+      const companyField = document.getElementById('companyName');
+      const serviceField = document.getElementById('serviceReq');
+
+      const v1 = validateField(nameField, document.getElementById('fullNameError'), v => v.length >= 2);
+      const v2 = validateField(emailField, document.getElementById('workEmailError'), v => emailRegex.test(v));
+      const v3 = validateField(companyField, document.getElementById('companyNameError'), v => v.length >= 1);
+      const v4 = validateField(serviceField, document.getElementById('serviceReqError'), v => v.length >= 1);
+
+      if (!v1 || !v2 || !v3 || !v4) {
+        showError('Please correct the highlighted fields before submitting.');
+        const firstError = form.querySelector('.form-field.error');
+        if (firstError) firstError.focus();
+        return;
+      }
+
+      // Simulate submission
+      submitBtn.disabled = true;
+      submitText.textContent = 'Submitting...';
+      submitSpinner.classList.remove('hidden');
+
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitText.textContent = 'Submit Your Request';
+        submitSpinner.classList.add('hidden');
+        form.reset();
+        form.querySelectorAll('.form-field').forEach(f => f.classList.remove('error'));
+        form.querySelectorAll('.error-msg').forEach(m => m.classList.remove('show'));
+        showSuccess('Your request has been received. We will respond within one working day.');
+        window.scrollTo({ top: document.getElementById('contact').offsetTop - 80, behavior: 'smooth' });
+      }, 1800);
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          const offset = 80;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
